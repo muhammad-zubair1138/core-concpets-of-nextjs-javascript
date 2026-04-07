@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevRef — JS · Next.js · RTK Query</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #18181f;
+  --surface: #1e1e28;
+  --surface2: #252530;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8e8f0;
+  --muted: #888899;
+  --dim: #555566;
+  --accent: #7c6aff;
+  --accent2: #a78bfa;
+  --accent3: #38d9a9;
+  --accent4: #f77f6e;
+  --accent5: #fbbf24;
+  --js: #f7df1e;
+  --next: #a78bfa;
+  --rtk: #38d9a9;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  padding: 100px 24px 80px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  top: -120px; left: 50%;
+  transform: translateX(-50%);
+  width: 700px; height: 400px;
+  background: radial-gradient(ellipse at center, rgba(124,106,255,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent3);
+  border: 1px solid rgba(56,217,169,0.25);
+  border-radius: 100px;
+  padding: 4px 14px;
+  margin-bottom: 28px;
+  letter-spacing: 0.08em;
+  animation: fadeDown 0.6s ease both;
+}
+
+.hero-tag::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent3);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.4;transform:scale(0.7)}
+}
+
+.hero h1 {
+  font-family: var(--font-head);
+  font-size: clamp(48px, 8vw, 88px);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
+  animation: fadeDown 0.6s ease 0.1s both;
+}
+
+.hero h1 span.grad {
+  background: linear-gradient(135deg, #7c6aff 0%, #a78bfa 40%, #38d9a9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--muted);
+  max-width: 500px;
+  margin: 0 auto 48px;
+  animation: fadeDown 0.6s ease 0.2s both;
+}
+
+.hero-pills {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  animation: fadeDown 0.6s ease 0.3s both;
+}
+
+.pill {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 16px;
+  border-radius: 100px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.pill-js { color: var(--js); border-color: rgba(247,223,30,0.3); background: rgba(247,223,30,0.06); }
+.pill-next { color: var(--next); border-color: rgba(167,139,250,0.3); background: rgba(167,139,250,0.06); }
+.pill-rtk { color: var(--rtk); border-color: rgba(56,217,169,0.3); background: rgba(56,217,169,0.06); }
+.pill:hover { transform: translateY(-2px); }
+.pill-js:hover { background: rgba(247,223,30,0.12); }
+.pill-next:hover { background: rgba(167,139,250,0.12); }
+.pill-rtk:hover { background: rgba(56,217,169,0.12); }
+
+/* ── NAV ── */
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+
+.nav-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+
+.nav-btn {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 14px 18px;
+  border: none;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+
+.nav-btn:hover { color: var(--muted); }
+.nav-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+.nav-btn.active-js { color: var(--js); border-bottom-color: var(--js); }
+.nav-btn.active-next { color: var(--next); border-bottom-color: var(--next); }
+.nav-btn.active-rtk { color: var(--rtk); border-bottom-color: var(--rtk); }
+
+/* ── MAIN ── */
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 24px 100px;
+}
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+
+.label-js { background: rgba(247,223,30,0.1); color: var(--js); }
+.label-next { background: rgba(167,139,250,0.1); color: var(--next); }
+.label-rtk { background: rgba(56,217,169,0.1); color: var(--rtk); }
+.label-q { background: rgba(248,148,109,0.1); color: var(--accent4); }
+
+.section-title {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section-count {
+  font-size: 13px;
+  color: var(--dim);
+  font-weight: 300;
+  margin-left: auto;
+}
+
+/* ── CONCEPT GRID ── */
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 64px;
+}
+
+.concept-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.25s;
+  animation: fadeUp 0.5s ease both;
+}
+
+.concept-card:hover {
+  border-color: var(--border2);
+  background: var(--surface2);
+  transform: translateY(-2px);
+}
+
+.card-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  letter-spacing: 0.06em;
+}
+
+.badge-js { background: rgba(247,223,30,0.12); color: var(--js); }
+.badge-next { background: rgba(167,139,250,0.12); color: var(--next); }
+.badge-rtk { background: rgba(56,217,169,0.12); color: var(--rtk); }
+.badge-adv { background: rgba(247,148,109,0.12); color: var(--accent4); }
+.badge-hook { background: rgba(251,191,36,0.12); color: var(--accent5); }
+
+.card-title {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.code-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+  color: #c9d1d9;
+}
+
+.kw { color: #ff79c6; }
+.fn { color: #50fa7b; }
+.str { color: #f1fa8c; }
+.cm { color: #6272a4; font-style: italic; }
+.op { color: #ff79c6; }
+
+/* ── QUESTION CARDS ── */
+.q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 64px;
+}
+
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.q-card.open { border-color: var(--border2); }
+
+.q-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.q-trigger:hover { background: rgba(255,255,255,0.025); }
+
+.q-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+  min-width: 28px;
+  flex-shrink: 0;
+}
+
+.q-text {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  flex: 1;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+.q-cat-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.q-arrow {
+  color: var(--dim);
+  font-size: 12px;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.q-card.open .q-arrow { transform: rotate(180deg); }
+
+.q-body {
+  padding: 0 20px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.2s ease;
+}
+
+.q-card.open .q-body {
+  max-height: 800px;
+  padding: 0 20px 20px;
+}
+
+.q-answer {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.75;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.q-answer .code-block { margin-top: 14px; }
+
+/* ── SECTION DIVIDER ── */
+.section-block { display: none; }
+.section-block.visible { display: block; }
+
+/* ── SEARCH ── */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin-bottom: 40px;
+  transition: border-color 0.2s;
+}
+
+.search-bar:focus-within { border-color: var(--accent); }
+
+.search-icon { color: var(--dim); font-size: 14px; }
+
+.search-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  width: 100%;
+}
+
+.search-input::placeholder { color: var(--dim); }
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 48px;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-num {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+}
+
+.stat-num-js { color: var(--js); }
+.stat-num-next { color: var(--next); }
+.stat-num-rtk { color: var(--rtk); }
+.stat-num-q { color: var(--accent4); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── FOOTER ── */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--dim);
+  font-size: 13px;
+  font-family: var(--font-mono);
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px) {
+  .concept-grid { grid-template-columns: 1fr; }
+  .stats-bar { gap: 16px; }
+  .hero h1 { font-size: 40px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-tag">interview prep · v2.0</div>
+  <h1>Dev<span class="grad">Ref</span></h1>
+  <p class="hero-sub">Your complete reference for JavaScript, Next.js & RTK Query — concepts, patterns, and interview Q&amp;As.</p>
+  <div class="hero-pills">
+    <span class="pill pill-js">JavaScript</span>
+    <span class="pill pill-next">Next.js</span>
+    <span class="pill pill-rtk">RTK Query</span>
+  </div>
+</div>
+
+<nav class="sticky-nav">
+  <div class="nav-inner" id="nav"></div>
+</nav>
+
+<div class="main">
+  <div class="search-bar">
+    <span class="search-icon">⌕</span>
+    <input class="search-input" id="searchInput" placeholder="Search concepts, questions, patterns..." oninput="handleSearch(this.value)" />
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <span class="stat-num stat-num-js">16</span>
+      <span class="stat-label">JS CONCEPTS</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num stat-num-next">10</span>
+      <span class="stat-label">NEXT.JS CONCEPTS</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num stat-num-rtk">8</span>
+      <span class="stat-label">RTK QUERY CONCEPTS</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num stat-num-q">32</span>
+      <span class="stat-label">INTERVIEW Q&amp;AS</span>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+</div>
+
+<footer class="footer">
+  DevRef &mdash; JS · Next.js · RTK Query &mdash; Interview Reference &copy; 2025
+</footer>
+
+<script>
+const DATA = {
+  tabs: [
+    { id: 'js-concepts', label: 'JS Concepts', color: 'js' },
+    { id: 'js-qs', label: 'JS Interview Qs', color: 'js' },
+    { id: 'hooks', label: 'React Hooks', color: 'next' },
+    { id: 'next-concepts', label: 'Next.js Concepts', color: 'next' },
+    { id: 'next-qs', label: 'Next.js Interview Qs', color: 'next' },
+    { id: 'rtk-concepts', label: 'RTK Query', color: 'rtk' },
+    { id: 'rtk-qs', label: 'RTK Interview Qs', color: 'rtk' },
+  ],
+
+  jsConcepts: [
+    { badge:'badge-js',bl:'Core',title:'Closures',desc:'A function that retains access to its outer scope\'s variables after that scope has finished executing.',code:`<span class="kw">function</span> <span class="fn">counter</span>() {
+  <span class="kw">let</span> count = <span class="str">0</span>;
+  <span class="kw">return</span> () => ++count;
+}
+<span class="kw">const</span> inc = <span class="fn">counter</span>();
+<span class="fn">inc</span>(); <span class="cm">// 1</span>
+<span class="fn">inc</span>(); <span class="cm">// 2</span>`},
+    { badge:'badge-js',bl:'Core',title:'Hoisting',desc:'Declarations move to the top of scope. var initializes as undefined; let/const stay in the Temporal Dead Zone.',code:`<span class="fn">greet</span>(); <span class="cm">// works — fn hoisted</span>
+<span class="kw">function</span> <span class="fn">greet</span>() { <span class="kw">return</span> <span class="str">"hi"</span>; }
+
+<span class="fn">console</span>.<span class="fn">log</span>(x); <span class="cm">// undefined</span>
+<span class="kw">var</span> x = <span class="str">5</span>;
+
+<span class="fn">console</span>.<span class="fn">log</span>(y); <span class="cm">// ReferenceError (TDZ)</span>
+<span class="kw">let</span> y = <span class="str">5</span>;`},
+    { badge:'badge-js',bl:'Core',title:'Promises & Async/Await',desc:'Handle async operations cleanly. async/await is syntactic sugar over Promises making code read synchronously.',code:`<span class="kw">async function</span> <span class="fn">fetchUser</span>(id) {
+  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">\`/api/users/\${id}\`</span>);
+  <span class="kw">return</span> res.<span class="fn">json</span>();
+}
+
+<span class="cm">// Concurrent fetching</span>
+<span class="kw">const</span> [user, posts] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+  <span class="fn">fetchUser</span>(id), <span class="fn">fetchPosts</span>(id)
+]);`},
+    { badge:'badge-js',bl:'Core',title:'Destructuring',desc:'Extract values from arrays or objects into variables. Supports default values, renaming, and nesting.',code:`<span class="kw">const</span> { name, age = <span class="str">18</span>, role: userRole } = user;
+<span class="kw">const</span> [first, , third, ...rest] = arr;
+
+<span class="cm">// Swap variables</span>
+<span class="kw">let</span> [a, b] = [<span class="str">1</span>, <span class="str">2</span>];
+[a, b] = [b, a];`},
+    { badge:'badge-js',bl:'Core',title:'Spread & Rest',desc:'Spread (...) expands iterables. Rest collects remaining items. Both look the same — context determines behavior.',code:`<span class="cm">// Spread — clone & merge</span>
+<span class="kw">const</span> merged = { ...defaults, ...overrides };
+<span class="kw">const</span> copy = [...arr, newItem];
+
+<span class="cm">// Rest — collect args</span>
+<span class="kw">function</span> <span class="fn">sum</span>(...nums) {
+  <span class="kw">return</span> nums.<span class="fn">reduce</span>((a, b) => a + b, <span class="str">0</span>);
+}`},
+    { badge:'badge-js',bl:'Core',title:'Event Loop',desc:'JS is single-threaded. Microtasks (Promises) are processed before macrotasks (setTimeout), both after the call stack clears.',code:`<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'1'</span>);
+<span class="fn">setTimeout</span>(() => <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'3'</span>), <span class="str">0</span>);
+Promise.<span class="fn">resolve</span>().<span class="fn">then</span>(() => <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'2'</span>));
+<span class="cm">// Output: 1, 2, 3</span>`},
+    { badge:'badge-adv',bl:'Advanced',title:'Memoization',desc:'Cache results of expensive function calls by their arguments to avoid redundant computation.',code:`<span class="kw">function</span> <span class="fn">memoize</span>(fn) {
+  <span class="kw">const</span> cache = <span class="kw">new</span> Map();
+  <span class="kw">return</span> (...args) => {
+    <span class="kw">const</span> key = JSON.<span class="fn">stringify</span>(args);
+    <span class="kw">if</span> (cache.<span class="fn">has</span>(key)) <span class="kw">return</span> cache.<span class="fn">get</span>(key);
+    <span class="kw">const</span> r = <span class="fn">fn</span>(...args);
+    cache.<span class="fn">set</span>(key, r); <span class="kw">return</span> r;
+  };
+}`},
+    { badge:'badge-adv',bl:'Advanced',title:'Debounce & Throttle',desc:'Debounce delays until pause ends (search). Throttle limits to once per interval (scroll, resize).',code:`<span class="kw">function</span> <span class="fn">debounce</span>(fn, delay) {
+  <span class="kw">let</span> timer;
+  <span class="kw">return</span> (...args) => {
+    <span class="fn">clearTimeout</span>(timer);
+    timer = <span class="fn">setTimeout</span>(() => <span class="fn">fn</span>(...args), delay);
+  };
+}
+<span class="kw">const</span> search = <span class="fn">debounce</span>(query, <span class="str">300</span>);`},
+    { badge:'badge-adv',bl:'Advanced',title:'Generators',desc:'Functions that can pause (yield) and resume execution — used for lazy sequences, async control flow, and infinite iterators.',code:`<span class="kw">function*</span> <span class="fn">range</span>(lo, hi) {
+  <span class="kw">for</span> (<span class="kw">let</span> i = lo; i <= hi; i++) <span class="kw">yield</span> i;
+}
+[...<span class="fn">range</span>(<span class="str">1</span>, <span class="str">5</span>)]; <span class="cm">// [1,2,3,4,5]</span>
+
+<span class="kw">function*</span> <span class="fn">infinite</span>() {
+  <span class="kw">let</span> i = <span class="str">0</span>;
+  <span class="kw">while</span> (<span class="kw">true</span>) <span class="kw">yield</span> i++;
+}`},
+    { badge:'badge-adv',bl:'Advanced',title:'Currying & Composition',desc:'Currying transforms multi-arg functions into chains of single-arg functions. Compose builds data pipelines.',code:`<span class="kw">const</span> add = a => b => a + b;
+<span class="kw">const</span> add5 = <span class="fn">add</span>(<span class="str">5</span>);
+<span class="fn">add5</span>(<span class="str">3</span>); <span class="cm">// 8</span>
+
+<span class="kw">const</span> compose = (...fns) =>
+  x => fns.<span class="fn">reduceRight</span>((v, f) => <span class="fn">f</span>(v), x);
+
+<span class="kw">const</span> process = <span class="fn">compose</span>(format, validate, parse);`},
+    { badge:'badge-adv',bl:'Advanced',title:'Proxy & Reflect',desc:'Intercept and customize fundamental operations on objects — property access, assignment, function calls.',code:`<span class="kw">const</span> handler = {
+  <span class="fn">get</span>(target, key) {
+    <span class="kw">return</span> key <span class="kw">in</span> target ? target[key] : <span class="str">42</span>;
+  },
+  <span class="fn">set</span>(target, key, val) {
+    <span class="kw">if</span> (<span class="kw">typeof</span> val !== <span class="str">'number'</span>) <span class="kw">throw</span> <span class="fn">TypeError</span>();
+    <span class="kw">return</span> Reflect.<span class="fn">set</span>(target, key, val);
+  }
+};`},
+    { badge:'badge-adv',bl:'Advanced',title:'WeakMap & WeakRef',desc:'Hold weak references to objects — allowing garbage collection when there are no other references. Ideal for caches.',code:`<span class="kw">const</span> cache = <span class="kw">new</span> WeakMap();
+
+<span class="kw">function</span> <span class="fn">process</span>(obj) {
+  <span class="kw">if</span> (cache.<span class="fn">has</span>(obj)) <span class="kw">return</span> cache.<span class="fn">get</span>(obj);
+  <span class="kw">const</span> result = <span class="fn">heavyCompute</span>(obj);
+  cache.<span class="fn">set</span>(obj, result);
+  <span class="kw">return</span> result;
+}`},
+    { badge:'badge-adv',bl:'Advanced',title:'Symbol & Iterators',desc:'Symbols are unique, non-string keys. Implement Symbol.iterator to make any object work with for...of and spread.',code:`<span class="kw">class</span> <span class="fn">Range</span> {
+  <span class="fn">constructor</span>(lo, hi) { <span class="kw">this</span>.lo=lo; <span class="kw">this</span>.hi=hi; }
+  [Symbol.iterator]() {
+    <span class="kw">let</span> cur = <span class="kw">this</span>.lo;
+    <span class="kw">return</span> { next: () => cur <= <span class="kw">this</span>.hi
+      ? { value: cur++, done: <span class="kw">false</span> }
+      : { done: <span class="kw">true</span> } };
+  }
+}`},
+    { badge:'badge-adv',bl:'Advanced',title:'Optional Chaining & Nullish',desc:'?. safely traverses nested properties. ?? returns right side only for null/undefined — unlike || which also catches 0 and "".',code:`<span class="kw">const</span> city = user?.address?.city;
+<span class="kw">const</span> fn = obj?.method?.();
+
+<span class="cm">// ?? vs ||</span>
+<span class="str">0</span> ?? <span class="str">'default'</span>   <span class="cm">// 0    (0 is valid)</span>
+<span class="str">0</span> || <span class="str">'default'</span>   <span class="cm">// 'default' (0 is falsy)</span>`},
+    { badge:'badge-adv',bl:'Advanced',title:'Map, Filter, Reduce',desc:'Core functional array methods. Chain them to express complex data transformations declaratively without mutation.',code:`<span class="kw">const</span> total = orders
+  .<span class="fn">filter</span>(o => o.status === <span class="str">'paid'</span>)
+  .<span class="fn">map</span>(o => o.total * (1 - o.discount))
+  .<span class="fn">reduce</span>((sum, t) => sum + t, <span class="str">0</span>);`},
+    { badge:'badge-adv',bl:'Advanced',title:'Immutability & Pure Functions',desc:'Pure functions: same input → same output, no side effects. Immutability prevents shared-state bugs.',code:`<span class="cm">// Pure</span>
+<span class="kw">const</span> <span class="fn">double</span> = n => n * <span class="str">2</span>;
+
+<span class="cm">// Immutable state update</span>
+<span class="kw">const</span> newState = {
+  ...state,
+  users: state.users.<span class="fn">map</span>(u =>
+    u.id === id ? { ...u, name } : u
+  )
+};`},
+  ],
+
+  jsQs: [
+    { cat:'badge-js',cl:'Core',q:'What is the difference between == and ===?',a:'== performs type coercion before comparing ("5" == 5 is true). === checks value AND type without coercion ("5" === 5 is false). Always prefer === to avoid subtle bugs.',code:null},
+    { cat:'badge-js',cl:'Core',q:'What is a closure? Give a real-world use case.',a:'A closure is a function that retains access to its outer scope\'s variables after that scope has returned. Real-world uses: data privacy via module pattern, factory functions, event handlers with captured state, memoization, and partial application.',code:`<span class="kw">function</span> <span class="fn">makeCounter</span>(start = <span class="str">0</span>) {
+  <span class="kw">let</span> n = start;
+  <span class="kw">return</span> { inc: () => ++n, reset: () => n = start };
+}`},
+    { cat:'badge-js',cl:'Async',q:'What is the difference between Promise.all, Promise.race, Promise.allSettled, and Promise.any?',a:'Promise.all: resolves when ALL resolve, rejects on first failure. Promise.race: settles with the FIRST to settle (resolve or reject). Promise.allSettled: waits for all — gives {status, value/reason} for each, never rejects. Promise.any: resolves with first success, rejects only if ALL fail (AggregateError).',code:null},
+    { cat:'badge-js',cl:'Async',q:'Explain async/await vs Promises — when would you choose each?',a:'async/await makes sequential async code look synchronous and works well with try/catch. Use raw Promises for concurrent operations (Promise.all) or when building composable async utilities. Mix both — async functions always return Promises.',code:`<span class="cm">// Sequential</span>
+<span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">getUser</span>(id);
+<span class="kw">const</span> posts = <span class="kw">await</span> <span class="fn">getPosts</span>(user.id);
+
+<span class="cm">// Concurrent</span>
+<span class="kw">const</span> [u, p] = <span class="kw">await</span> Promise.<span class="fn">all</span>([<span class="fn">getUser</span>(), <span class="fn">getPosts</span>()]);`},
+    { cat:'badge-adv',cl:'Advanced',q:'What is the difference between call, apply, and bind?',a:'All set "this". call(ctx, a, b) invokes immediately with individual args. apply(ctx, [a, b]) invokes immediately with an array. bind(ctx, a) returns a NEW function with "this" permanently bound — does not invoke immediately. Arrow functions ignore all three.',code:`fn.<span class="fn">call</span>(ctx, a, b);       <span class="cm">// invoke now</span>
+fn.<span class="fn">apply</span>(ctx, [a, b]);    <span class="cm">// invoke now, array</span>
+<span class="kw">const</span> bound = fn.<span class="fn">bind</span>(ctx); <span class="cm">// new fn, later</span>`},
+    { cat:'badge-adv',cl:'Advanced',q:'Explain event bubbling vs capturing. How do you stop it?',a:'Bubbling: events propagate from target up to root (default). Capturing: from root down to target (addEventListener 3rd arg = true). stopPropagation() halts bubbling/capturing. stopImmediatePropagation() also prevents other listeners on the same element. preventDefault() stops default browser behavior but does NOT stop propagation.',code:null},
+    { cat:'badge-adv',cl:'Advanced',q:'What is the prototype chain and how does JS inheritance work?',a:'Every object has [[Prototype]] pointing to another object. When a property isn\'t found, JS walks up the chain until it finds it or reaches null. ES6 classes are syntactic sugar — class Foo extends Bar sets Bar.prototype as the [[Prototype]] of Foo.prototype.',code:null},
+    { cat:'badge-adv',cl:'Advanced',q:'What is the difference between null, undefined, and undeclared?',a:'undefined: variable declared but not assigned, or missing function argument. null: deliberately assigned "no value" — an intentional empty reference. undeclared: variable was never declared — throws ReferenceError in strict mode. typeof undeclaredVar returns "undefined" as a legacy safety hatch.',code:null},
+    { cat:'badge-adv',cl:'Advanced',q:'How does the JS garbage collector work and what causes memory leaks?',a:'V8 uses mark-and-sweep: it marks all reachable objects from GC roots, then sweeps unreachable ones. Common leaks: forgotten event listeners, closures holding DOM references, global variables, infinite timers (setInterval without clearInterval), and detached DOM nodes stored in variables.',code:null},
+  ],
+
+  hooks: [
+    { badge:'badge-hook',bl:'Hook',title:'useState',desc:'Local component state. Returns [value, setter]. Setter triggers re-render. Use functional updates when new state depends on previous.',code:`<span class="kw">const</span> [count, setCount] = <span class="fn">useState</span>(<span class="str">0</span>);
+<span class="kw">const</span> [user, setUser] = <span class="fn">useState</span>(<span class="kw">null</span>);
+
+<span class="cm">// Functional update — safe for batching</span>
+<span class="fn">setCount</span>(prev => prev + <span class="str">1</span>);
+
+<span class="cm">// Lazy initializer — runs once</span>
+<span class="kw">const</span> [data, setData] = <span class="fn">useState</span>(() => <span class="fn">parse</span>(raw));`},
+    { badge:'badge-hook',bl:'Hook',title:'useEffect',desc:'Run side effects after render. Return a cleanup function for subscriptions and timers. Dependency array controls when it re-runs.',code:`<span class="fn">useEffect</span>(() => {
+  <span class="kw">const</span> sub = <span class="fn">subscribe</span>(userId);
+  <span class="kw">return</span> () => sub.<span class="fn">unsubscribe</span>(); <span class="cm">// cleanup</span>
+}, [userId]);
+
+<span class="cm">// [] = once on mount</span>
+<span class="cm">// no array = every render</span>
+<span class="cm">// [dep] = when dep changes</span>`},
+    { badge:'badge-hook',bl:'Hook',title:'useCallback & useMemo',desc:'Memoize functions (useCallback) and computed values (useMemo) to prevent unnecessary recalculation and child re-renders.',code:`<span class="kw">const</span> filtered = <span class="fn">useMemo</span>(
+  () => items.<span class="fn">filter</span>(i => i.active),
+  [items]
+);
+
+<span class="kw">const</span> handleClick = <span class="fn">useCallback</span>(
+  (e) => <span class="fn">doSomething</span>(id, e),
+  [id]
+);`},
+    { badge:'badge-hook',bl:'Hook',title:'useRef',desc:'Persist a mutable value across renders without triggering re-renders. Also used for direct DOM access.',code:`<span class="kw">const</span> inputRef = <span class="fn">useRef</span>(<span class="kw">null</span>);
+inputRef.current?.<span class="fn">focus</span>();
+
+<span class="cm">// Store previous value</span>
+<span class="kw">const</span> prev = <span class="fn">useRef</span>(value);
+<span class="fn">useEffect</span>(() => { prev.current = value; });`},
+    { badge:'badge-hook',bl:'Hook',title:'useContext',desc:'Consume context without prop drilling. Combine with useReducer for lightweight global state management.',code:`<span class="kw">const</span> ThemeCtx = <span class="fn">createContext</span>(<span class="str">'light'</span>);
+
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> &lt;<span class="fn">ThemeCtx.Provider</span> value=<span class="str">"dark"</span>&gt;
+    &lt;<span class="fn">Child</span> /&gt;
+  &lt;/<span class="fn">ThemeCtx.Provider</span>&gt;;
+}
+<span class="kw">const</span> theme = <span class="fn">useContext</span>(ThemeCtx);`},
+    { badge:'badge-hook',bl:'Hook',title:'useReducer',desc:'Manage complex state with a reducer. Prefer over useState when state transitions have multiple cases or depend on previous state.',code:`<span class="kw">function</span> <span class="fn">reducer</span>(state, action) {
+  <span class="kw">switch</span> (action.type) {
+    <span class="kw">case</span> <span class="str">'inc'</span>: <span class="kw">return</span> { ...state, count: state.count+<span class="str">1</span> };
+    <span class="kw">default</span>: <span class="kw">return</span> state;
+  }
+}
+<span class="kw">const</span> [state, dispatch] = <span class="fn">useReducer</span>(reducer, {count:<span class="str">0</span>});`},
+    { badge:'badge-hook',bl:'Hook',title:'useLayoutEffect',desc:'Fires synchronously after DOM mutation but before paint. Use for reading layout and synchronously re-rendering to prevent visual flicker.',code:`<span class="fn">useLayoutEffect</span>(() => {
+  <span class="cm">// Measure DOM before browser paints</span>
+  <span class="kw">const</span> { height } = ref.current.<span class="fn">getBoundingClientRect</span>();
+  <span class="fn">setHeight</span>(height);
+}, []);
+<span class="cm">// Note: useEffect for most side effects</span>`},
+    { badge:'badge-hook',bl:'Hook',title:'Custom Hooks',desc:'Extract reusable stateful logic into a function starting with "use". Can call other hooks. Keeps components clean.',code:`<span class="kw">function</span> <span class="fn">useFetch</span>(url) {
+  <span class="kw">const</span> [data, setData] = <span class="fn">useState</span>(<span class="kw">null</span>);
+  <span class="kw">const</span> [loading, setLoading] = <span class="fn">useState</span>(<span class="kw">true</span>);
+  <span class="fn">useEffect</span>(() => {
+    <span class="fn">fetch</span>(url).<span class="fn">then</span>(r => r.<span class="fn">json</span>()).<span class="fn">then</span>(d => {
+      <span class="fn">setData</span>(d); <span class="fn">setLoading</span>(<span class="kw">false</span>);
+    });
+  }, [url]);
+  <span class="kw">return</span> { data, loading };
+}`},
+  ],
+
+  nextConcepts: [
+    { badge:'badge-next',bl:'Next.js',title:'App Router & File Conventions',desc:'Folder-based routing in /app. Special files: page.tsx (UI), layout.tsx (shared wrapper), loading.tsx (Suspense), error.tsx (error boundary), route.ts (API).',code:`app/
+  layout.tsx          <span class="cm">← root layout</span>
+  page.tsx            <span class="cm">← /</span>
+  blog/
+    [slug]/
+      page.tsx        <span class="cm">← /blog/:slug</span>
+      loading.tsx     <span class="cm">← instant skeleton</span>
+      error.tsx       <span class="cm">← error boundary</span>`},
+    { badge:'badge-next',bl:'Next.js',title:'Server vs Client Components',desc:'Server Components (default) — zero client JS, can fetch data, access backend. Client Components (\'use client\') — enable hooks, events, browser APIs.',code:`<span class="cm">// Server Component (default)</span>
+<span class="kw">async function</span> <span class="fn">Posts</span>() {
+  <span class="kw">const</span> posts = <span class="kw">await</span> db.<span class="fn">query</span>(<span class="str">'...'</span>);
+  <span class="kw">return</span> &lt;<span class="fn">List</span> items={posts} /&gt;;
+}
+
+<span class="str">'use client'</span>; <span class="cm">// Client Component</span>
+<span class="kw">const</span> [open, setOpen] = <span class="fn">useState</span>(<span class="kw">false</span>);`},
+    { badge:'badge-next',bl:'Next.js',title:'Server Actions',desc:'Async functions marked \'use server\' — run on server, called from client. No API route needed, CSRF-protected, progressive enhancement built-in.',code:`<span class="kw">async function</span> <span class="fn">createPost</span>(fd: FormData) {
+  <span class="str">'use server'</span>;
+  <span class="kw">await</span> db.<span class="fn">insert</span>({ title: fd.<span class="fn">get</span>(<span class="str">'title'</span>) });
+  <span class="fn">revalidatePath</span>(<span class="str">'/posts'</span>);
+}
+&lt;<span class="fn">form</span> action={createPost}&gt;
+  &lt;<span class="fn">input</span> name=<span class="str">"title"</span> /&gt;&lt;<span class="fn">button</span>&gt;Save&lt;/<span class="fn">button</span>&gt;
+&lt;/<span class="fn">form</span>&gt;`},
+    { badge:'badge-next',bl:'Next.js',title:'Caching & Revalidation',desc:'Four cache layers: Request Memoization, Data Cache, Full Route Cache, Router Cache. Control with revalidate, revalidatePath, revalidateTag, no-store.',code:`<span class="cm">// Revalidate every 60s (ISR)</span>
+<span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">fetch</span>(url, {
+  next: { revalidate: <span class="str">60</span>, tags: [<span class="str">'posts'</span>] }
+});
+
+<span class="cm">// On-demand: invalidate by tag</span>
+<span class="fn">revalidateTag</span>(<span class="str">'posts'</span>);`},
+    { badge:'badge-next',bl:'Next.js',title:'Route Groups & Parallel Routes',desc:'(group) folders organize routes without affecting URLs — apply layouts selectively. @slot folders render multiple pages simultaneously in one layout.',code:`app/
+  (auth)/
+    layout.tsx    <span class="cm">← auth-only layout</span>
+    login/page.tsx <span class="cm">← URL: /login</span>
+  (dashboard)/
+    @modal/       <span class="cm">← parallel slot</span>
+    layout.tsx    <span class="cm">← dashboard layout</span>`},
+    { badge:'badge-next',bl:'Next.js',title:'Middleware',desc:'Runs on Edge before request completes. Auth guards, redirects, A/B testing, i18n locale detection, header injection.',code:`<span class="cm">// middleware.ts</span>
+<span class="kw">export function</span> <span class="fn">middleware</span>(req: NextRequest) {
+  <span class="kw">const</span> token = req.cookies.<span class="fn">get</span>(<span class="str">'session'</span>);
+  <span class="kw">if</span> (!token) <span class="kw">return</span> NextResponse
+    .<span class="fn">redirect</span>(<span class="kw">new</span> URL(<span class="str">'/login'</span>, req.url));
+}
+<span class="kw">export const</span> config = { matcher: [<span class="str">'/dashboard/:path*'</span>] };`},
+    { badge:'badge-next',bl:'Next.js',title:'generateMetadata & SEO',desc:'Dynamic SEO metadata per route. Can fetch data. Runs on server. Supports title, description, openGraph, twitter, robots, and more.',code:`<span class="kw">export async function</span> <span class="fn">generateMetadata</span>({ params }) {
+  <span class="kw">const</span> post = <span class="kw">await</span> <span class="fn">getPost</span>(params.slug);
+  <span class="kw">return</span> {
+    title: post.title,
+    description: post.excerpt,
+    openGraph: { images: [post.image] }
+  };
+}`},
+    { badge:'badge-next',bl:'Next.js',title:'generateStaticParams',desc:'Pre-render dynamic routes at build time (SSG). Return an array of param objects. Missing paths use fallback behavior.',code:`<span class="kw">export async function</span> <span class="fn">generateStaticParams</span>() {
+  <span class="kw">const</span> posts = <span class="kw">await</span> <span class="fn">getAllPosts</span>();
+  <span class="kw">return</span> posts.<span class="fn">map</span>(p => ({ slug: p.slug }));
+}
+<span class="cm">// Builds /blog/hello, /blog/world at build time</span>`},
+    { badge:'badge-adv',bl:'Advanced',title:'Streaming with Suspense',desc:'Stream UI progressively from server. Wrap slow components in Suspense — fast components render immediately, slow ones stream in when ready.',code:`<span class="kw">import</span> { Suspense } <span class="kw">from</span> <span class="str">'react'</span>;
+<span class="kw">export default function</span> <span class="fn">Page</span>() {
+  <span class="kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="fn">Header</span> /&gt;     <span class="cm">{/* renders instantly */}</span>
+      &lt;<span class="fn">Suspense</span> fallback={&lt;<span class="fn">Skeleton</span>/&gt;}&gt;
+        &lt;<span class="fn">SlowFeed</span> /&gt;  <span class="cm">{/* streams in */}</span>
+      &lt;/<span class="fn">Suspense</span>&gt;
+    &lt;/&gt;
+  );
+}`},
+    { badge:'badge-adv',bl:'Advanced',title:'Image & Font Optimization',desc:'next/image: auto-resize, WebP conversion, lazy loading, prevents CLS. next/font: self-hosts Google Fonts — eliminates layout shift and external request.',code:`<span class="kw">import</span> Image <span class="kw">from</span> <span class="str">'next/image'</span>;
+<span class="kw">import</span> { Syne } <span class="kw">from</span> <span class="str">'next/font/google'</span>;
+
+<span class="kw">const</span> syne = <span class="fn">Syne</span>({ subsets: [<span class="str">'latin'</span>], weight: <span class="str">'700'</span> });
+
+&lt;<span class="fn">Image</span> src=<span class="str">"/hero.jpg"</span> alt=<span class="str">"Hero"</span>
+  width={1200} height={600} priority /&gt;`},
+  ],
+
+  nextQs: [
+    { cat:'badge-next',cl:'Next.js',q:'What is the difference between the pages/ router and the app/ router?',a:'pages/ router uses getServerSideProps/getStaticProps for data and pages/api for routes. app/ router uses React Server Components where you fetch directly in async components, route.ts for APIs, and layouts for shared UI. app/ supports streaming, better caching control, parallel routes, and Server Actions. It\'s the recommended modern approach.',code:null},
+    { cat:'badge-next',cl:'Next.js',q:'When should you use a Server Component vs Client Component?',a:'Server Components (default): data fetching, backend/DB access, reducing client bundle, non-interactive UI. Client Components ("use client"): useState/useEffect, event handlers, browser APIs, third-party client libraries. Key principle: push "use client" to leaf nodes. A Server Component can import a Client Component, but NOT vice-versa (you\'d pass as a prop).',code:null},
+    { cat:'badge-next',cl:'Next.js',q:'Explain all four cache layers in the Next.js App Router.',a:'1. Request Memoization: deduplicates identical fetch() calls within a single render pass. 2. Data Cache: persists fetch() results across requests and deployments (controlled by revalidate/no-store). 3. Full Route Cache: stores rendered HTML+RSC payload at build time for static routes. 4. Router Cache: client-side cache of visited route segments — avoids refetching on back navigation.',code:`<span class="cm">// Control Data Cache</span>
+<span class="fn">fetch</span>(url, { cache: <span class="str">'no-store'</span> });       <span class="cm">// always fresh</span>
+<span class="fn">fetch</span>(url, { next: { revalidate: 60 } }); <span class="cm">// ISR</span>
+<span class="fn">fetch</span>(url, { next: { tags: [<span class="str">'posts'</span>] } }); <span class="cm">// tag-based</span>`},
+    { cat:'badge-next',cl:'Next.js',q:'How do Server Actions work and what are their advantages?',a:'Server Actions are async server-only functions (\'use server\'). Called from Client Components without a separate API route. Advantages: no endpoint boilerplate, built-in CSRF protection (same-origin), progressive enhancement (work without JS via form action), type-safety end-to-end, and you can call them from event handlers too, not just forms.',code:null},
+    { cat:'badge-adv',cl:'Advanced',q:'How would you implement authentication in Next.js App Router?',a:'Recommended: Auth.js (next-auth v5). Pattern: middleware.ts protects routes on the Edge — reads session cookie and redirects unauthenticated users before rendering. Server Components can verify session server-side. Server Actions can check auth before mutations. Never rely on client-side redirects for security.',code:`<span class="kw">export async function</span> <span class="fn">middleware</span>(req) {
+  <span class="kw">const</span> session = <span class="kw">await</span> <span class="fn">auth</span>(); <span class="cm">// Auth.js helper</span>
+  <span class="kw">if</span> (!session) <span class="kw">return</span> NextResponse.<span class="fn">redirect</span>(loginUrl);
+}
+<span class="kw">export const</span> config = { matcher: [<span class="str">'/dashboard/:path*'</span>] };`},
+    { cat:'badge-adv',cl:'Advanced',q:'What is ISR and when would you use it over SSR or SSG?',a:'ISR (Incremental Static Regeneration) serves static HTML but regenerates it in the background after a revalidate interval. Use ISR for content that changes periodically (blog, product pages). SSR for personalized or real-time data. SSG for content that never changes. On-demand ISR (revalidatePath/revalidateTag) is ideal for CMS-driven sites — regenerate on publish, not on a timer.',code:null},
+  ],
+
+  rtkConcepts: [
+    { badge:'badge-rtk',bl:'RTK',title:'Setup & createApi',desc:'RTK Query is built into Redux Toolkit. Define all endpoints in one createApi call — it auto-generates hooks, reducers, and middleware.',code:`<span class="kw">export const</span> api = <span class="fn">createApi</span>({
+  reducerPath: <span class="str">'api'</span>,
+  baseQuery: <span class="fn">fetchBaseQuery</span>({ baseUrl: <span class="str">'/api'</span> }),
+  tagTypes: [<span class="str">'Post'</span>, <span class="str">'User'</span>],
+  endpoints: (build) => ({
+    getPosts: build.<span class="fn">query</span>({ query: () => <span class="str">'/posts'</span> }),
+    createPost: build.<span class="fn">mutation</span>({ query: (b) => ({ url:<span class="str">'/posts'</span>,method:<span class="str">'POST'</span>,body:b }) })
+  })
+});`},
+    { badge:'badge-rtk',bl:'RTK',title:'useQuery hook',desc:'Auto-fetches on mount. Returns data, isLoading, isFetching, isError, error, refetch. Caches and deduplicates requests automatically.',code:`<span class="kw">const</span> { data, isLoading, isFetching, isError, refetch } =
+  <span class="fn">useGetPostsQuery</span>(undefined, {
+    pollingInterval: <span class="str">30000</span>,  <span class="cm">// auto-refresh</span>
+    skip: !isLoggedIn,         <span class="cm">// conditional</span>
+    refetchOnMountOrArgChange: <span class="kw">true</span>
+  });`},
+    { badge:'badge-rtk',bl:'RTK',title:'useMutation hook',desc:'For create/update/delete. Returns [trigger, resultState]. Trigger is called manually. Use .unwrap() for promise-style error handling.',code:`<span class="kw">const</span> [createPost, { isLoading, isSuccess, isError }] =
+  <span class="fn">useCreatePostMutation</span>();
+
+<span class="kw">const</span> <span class="fn">handleSubmit</span> = <span class="kw">async</span> () => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> post = <span class="kw">await</span> <span class="fn">createPost</span>({ title }).<span class="fn">unwrap</span>();
+    <span class="fn">toast</span>(<span class="str">'Created!'</span>);
+  } <span class="kw">catch</span> (err) { <span class="fn">toast</span>.<span class="fn">error</span>(err.data?.message); }
+};`},
+    { badge:'badge-rtk',bl:'RTK',title:'Cache Tags & Invalidation',desc:'providesTags on queries declares what they cache. invalidatesTags on mutations triggers automatic refetch of matching queries.',code:`getPosts: build.<span class="fn">query</span>({
+  query: () => <span class="str">'/posts'</span>,
+  providesTags: (result) =>
+    result ? [...result.<span class="fn">map</span>(({id}) => ({type:<span class="str">'Post'</span>,id})),<span class="str">'Post'</span>] : [<span class="str">'Post'</span>]
+}),
+deletePost: build.<span class="fn">mutation</span>({
+  query: (id) => ({ url:<span class="str">\`/posts/\${id}\`</span>, method:<span class="str">'DELETE'</span> }),
+  invalidatesTags: (r,e,id) => [{type:<span class="str">'Post'</span>,id}]
+})`},
+    { badge:'badge-rtk',bl:'RTK',title:'Optimistic Updates',desc:'Update cache immediately for snappy UX, then roll back on error using onQueryStarted and patchQueryData.',code:`updatePost: build.<span class="fn">mutation</span>({
+  query: ({ id, ...patch }) => ({ url:<span class="str">\`/posts/\${id}\`</span>, method:<span class="str">'PATCH'</span>, body:patch }),
+  <span class="kw">async</span> <span class="fn">onQueryStarted</span>({ id, ...patch }, { dispatch, queryFulfilled }) {
+    <span class="kw">const</span> undo = dispatch(api.<span class="fn">util</span>.<span class="fn">updateQueryData</span>(<span class="str">'getPost'</span>, id,
+      draft => Object.<span class="fn">assign</span>(draft, patch)));
+    <span class="kw">try</span> { <span class="kw">await</span> queryFulfilled; }
+    <span class="kw">catch</span> { undo.<span class="fn">undo</span>(); }
+  }
+})`},
+    { badge:'badge-rtk',bl:'RTK',title:'Custom baseQuery & Auth',desc:'Wrap fetchBaseQuery for auth headers, token refresh, and global error handling. Use prepareHeaders to inject tokens dynamically.',code:`<span class="kw">const</span> baseQuery = <span class="fn">fetchBaseQuery</span>({
+  baseUrl: <span class="str">'/api'</span>,
+  prepareHeaders: (headers, { getState }) => {
+    <span class="kw">const</span> token = (getState() <span class="kw">as</span> RootState).auth.token;
+    <span class="kw">if</span> (token) headers.<span class="fn">set</span>(<span class="str">'Authorization'</span>, <span class="str">\`Bearer \${token}\`</span>);
+    <span class="kw">return</span> headers;
+  }
+});`},
+    { badge:'badge-rtk',bl:'RTK',title:'transformResponse & Lazy Queries',desc:'transformResponse reshapes API data before caching. useLazyQuery returns a manual trigger — run on user action, not mount.',code:`getPosts: build.<span class="fn">query</span>({
+  query: () => <span class="str">'/posts'</span>,
+  transformResponse: (res) => res.data.items
+}),
+
+<span class="cm">// Lazy: trigger manually</span>
+<span class="kw">const</span> [search, { data, isFetching }] = <span class="fn">useLazySearchQuery</span>();
+&lt;<span class="fn">button</span> onClick={() => <span class="fn">search</span>(term)}&gt;Search&lt;/<span class="fn">button</span>&gt;`},
+    { badge:'badge-rtk',bl:'RTK',title:'Prefetching & keepUnusedDataFor',desc:'Warm the cache before navigation with usePrefetch. keepUnusedDataFor sets how long (seconds) cache survives after last subscriber unmounts.',code:`<span class="cm">// Prefetch on hover</span>
+<span class="kw">const</span> prefetch = api.<span class="fn">usePrefetch</span>(<span class="str">'getPost'</span>);
+&lt;<span class="fn">Link</span> onMouseEnter={() => <span class="fn">prefetch</span>(postId)}&gt;Read&lt;/<span class="fn">Link</span>&gt;
+
+getPost: build.<span class="fn">query</span>({
+  query: id => <span class="str">\`/posts/\${id}\`</span>,
+  keepUnusedDataFor: <span class="str">300</span> <span class="cm">// 5 minutes</span>
+})`},
+  ],
+
+  rtkQs: [
+    { cat:'badge-rtk',cl:'RTK',q:'What is RTK Query and how does it differ from using Redux Thunks?',a:'RTK Query is a built-in data fetching/caching layer in Redux Toolkit. Thunks require manual: loading state, error state, action creators, reducers, and cache management. RTK Query auto-generates hooks with loading/error/data states, caches responses, handles deduplication, and invalidates cache on mutations. Thunks are better for complex side effects not related to fetching.',code:null},
+    { cat:'badge-rtk',cl:'RTK',q:'What is the difference between isLoading and isFetching?',a:'isLoading is true ONLY on the first request when there is no cached data. isFetching is true whenever a request is in-flight — including background refetches after cache invalidation, polling, or refetchOnFocus. Use isLoading to show a full skeleton; use isFetching for a subtle loading indicator on top of existing data.',code:null},
+    { cat:'badge-rtk',cl:'RTK',q:'How does RTK Query cache invalidation work with tags?',a:'Queries declare providesTags — what data they represent. Mutations declare invalidatesTags — which tags to bust. When a mutation completes, RTK Query automatically refetches all active queries that provided matching tags. You can use list-level tags ("Post") and item-level tags ({type:"Post",id}) for fine-grained control.',code:`providesTags: (result) =>
+  result
+    ? [...result.<span class="fn">map</span>(({id}) => ({type:<span class="str">'Post'</span>, id})), <span class="str">'Post'</span>]
+    : [<span class="str">'Post'</span>]`},
+    { cat:'badge-rtk',cl:'RTK',q:'How do you handle token refresh with RTK Query?',a:'Create a baseQueryWithReauth wrapper. If the base query returns a 401, call the refresh endpoint, update the token in the auth slice, then retry the original request. Use a mutex (async-mutex library) to prevent multiple simultaneous refresh calls when several queries fail at once.',code:`<span class="kw">const</span> <span class="fn">baseQueryWithReauth</span> = <span class="kw">async</span> (args, api, extra) => {
+  <span class="kw">let</span> r = <span class="kw">await</span> <span class="fn">rawBaseQuery</span>(args, api, extra);
+  <span class="kw">if</span> (r.error?.status === <span class="str">401</span>) {
+    <span class="kw">await</span> <span class="fn">refresh</span>(api);
+    r = <span class="kw">await</span> <span class="fn">rawBaseQuery</span>(args, api, extra);
+  }
+  <span class="kw">return</span> r;
+};`},
+    { cat:'badge-rtk',cl:'RTK',q:'How do you implement dependent queries in RTK Query?',a:'Use the skip option on the second query — it prevents fetching until the condition is met. Once skip becomes false, the query fires automatically. This is cleaner than useEffect chains and benefits from RTK Query caching.',code:`<span class="kw">const</span> { data: user } = <span class="fn">useGetUserQuery</span>(userId);
+
+<span class="kw">const</span> { data: orders } = <span class="fn">useGetOrdersQuery</span>(
+  user?.id,
+  { skip: !user?.id }
+);`},
+    { cat:'badge-rtk',cl:'RTK',q:'What is onCacheEntryAdded and when would you use it?',a:'onCacheEntryAdded is a lifecycle callback that runs when a cache entry is created and cleaned up when it\'s removed. Use it for: WebSocket subscriptions (connect on mount, disconnect on cleanup), streaming updates, or side effects that should mirror the cache entry lifetime. Unlike onQueryStarted, it doesn\'t trigger per-request but per cache-entry lifecycle.',code:null},
+    { cat:'badge-adv',cl:'Advanced',q:'How do you migrate from useEffect+fetch to RTK Query?',a:'1. Create an API slice with createApi. 2. Define endpoints matching your fetch URLs. 3. Add the reducer and middleware to your store. 4. Replace useState(loading/data/error) + useEffect(fetch) with the generated useXxxQuery hook. 5. Add providesTags to queries and invalidatesTags to mutations. 6. Remove manual action creators. The main wins: eliminated race conditions, automatic caching, and no more loading state boilerplate.',code:null},
+    { cat:'badge-adv',cl:'Advanced',q:'How do you share RTK Query data with regular Redux slices?',a:'Two approaches: 1. Use onQueryStarted to dispatch to other slices when data arrives — e.g. populate auth slice from a login mutation. 2. Use the select utility: api.endpoints.getUser.select(userId)(state) to read cached query data in selectors. This bridges the RTK Query cache with regular Redux state.',code:`<span class="fn">onQueryStarted</span>: <span class="kw">async</span> (arg, { dispatch, queryFulfilled }) => {
+  <span class="kw">const</span> { data } = <span class="kw">await</span> queryFulfilled;
+  dispatch(authSlice.actions.<span class="fn">setUser</span>(data));
+}`},
+  ]
+};
+
+const sectionMap = {
+  'js-concepts': { title: 'JavaScript Concepts', label: 'label-js', labelText: 'JS', type: 'concepts', dataKey: 'jsConcepts' },
+  'js-qs': { title: 'JavaScript Interview Questions', label: 'label-q', labelText: 'Interview Q&As', type: 'questions', dataKey: 'jsQs' },
+  'hooks': { title: 'React Hooks', label: 'label-next', labelText: 'React', type: 'concepts', dataKey: 'hooks' },
+  'next-concepts': { title: 'Next.js Concepts', label: 'label-next', labelText: 'Next.js', type: 'concepts', dataKey: 'nextConcepts' },
+  'next-qs': { title: 'Next.js Interview Questions', label: 'label-q', labelText: 'Interview Q&As', type: 'questions', dataKey: 'nextQs' },
+  'rtk-concepts': { title: 'RTK Query Concepts', label: 'label-rtk', labelText: 'RTK Query', type: 'concepts', dataKey: 'rtkConcepts' },
+  'rtk-qs': { title: 'RTK Query Interview Questions', label: 'label-q', labelText: 'Interview Q&As', type: 'questions', dataKey: 'rtkQs' },
+};
+
+let activeTab = 'js-concepts';
+
+function buildNav() {
+  const nav = document.getElementById('nav');
+  DATA.tabs.forEach(tab => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn';
+    btn.textContent = tab.label;
+    btn.dataset.id = tab.id;
+    btn.dataset.color = tab.color;
+    btn.onclick = () => switchTab(tab.id);
+    nav.appendChild(btn);
+  });
+  updateNavActive();
+}
+
+function updateNavActive() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const isActive = btn.dataset.id === activeTab;
+    btn.className = 'nav-btn';
+    if (isActive) btn.classList.add('active-' + btn.dataset.color);
+  });
+}
+
+function renderConceptCard(c, i) {
+  return `<div class="concept-card" style="animation-delay:${i * 0.04}s">
+    <span class="card-badge ${c.badge}">${c.bl}</span>
+    <div class="card-title">${c.title}</div>
+    <div class="card-desc">${c.desc}</div>
+    <div class="code-block">${c.code}</div>
+  </div>`;
+}
+
+function renderQCard(q, i) {
+  return `<div class="q-card" id="qcard-${activeTab}-${i}">
+    <button class="q-trigger" onclick="toggleQ('${activeTab}', ${i})">
+      <span class="q-num">${String(i+1).padStart(2,'0')}</span>
+      <span class="q-text">${q.q}</span>
+      <span class="q-cat-badge ${q.cat}">${q.cl}</span>
+      <span class="q-arrow" id="qarr-${activeTab}-${i}">▼</span>
+    </button>
+    <div class="q-body" id="qbody-${activeTab}-${i}">
+      <div class="q-answer">
+        <p>${q.a}</p>
+        ${q.code ? `<div class="code-block">${q.code}</div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function switchTab(id) {
+  activeTab = id;
+  updateNavActive();
+  renderSection();
+}
+
+function renderSection(filterText) {
+  const sec = sectionMap[activeTab];
+  let items = DATA[sec.dataKey];
+
+  if (filterText) {
+    const f = filterText.toLowerCase();
+    items = items.filter(item => {
+      const text = (item.title || item.q || '') + ' ' + (item.desc || item.a || '');
+      return text.toLowerCase().includes(f);
+    });
+  }
+
+  const count = items.length;
+  let html = `<div class="section-header">
+    <span class="section-label ${sec.label}">${sec.labelText}</span>
+    <span class="section-title">${sec.title}</span>
+    <span class="section-count">${count} ${sec.type === 'concepts' ? 'concepts' : 'questions'}</span>
+  </div>`;
+
+  if (sec.type === 'concepts') {
+    html += `<div class="concept-grid">${items.map(renderConceptCard).join('')}</div>`;
+  } else {
+    html += `<div class="q-list">${items.map((q, i) => renderQCard(q, i)).join('')}</div>`;
+  }
+
+  document.getElementById('sections').innerHTML = html;
+}
+
+function toggleQ(tab, i) {
+  const card = document.getElementById(`qcard-${tab}-${i}`);
+  const arr = document.getElementById(`qarr-${tab}-${i}`);
+  card.classList.toggle('open');
+}
+
+function handleSearch(val) {
+  renderSection(val.trim());
+}
+
+buildNav();
+renderSection();
+</script>
+</body>
+</html>
